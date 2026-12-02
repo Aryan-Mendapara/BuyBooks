@@ -92,7 +92,7 @@ function Layout({ children }) {
           <div className="mb-9">
             <span 
               className="grid h-9 w-9 place-items-center rounded-lg bg-orange-500 text-xl font-bold" 
-              title="BuyBooks Admin"
+              title="Book Bazaar Admin"
             >
               B
             </span>

@@ -42,7 +42,7 @@ const ServiceInfoBanner = () => {
     },
     {
       icon: <MdEmail size={28} />,
-      title: "info@buybooksindia.com"
+      title: "info@bookbazaar.com"
     }
   ];
 
@@ -91,7 +91,7 @@ const ServiceInfoBanner = () => {
 
       {/* Newsletter Section */}
       <div className="bg-orange-600 text-white py-12 px-4 sm:px-6 text-center">
-        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">SUBSCRIBE TO BUYBOOKSINDIA NEWSLETTER</h1>
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4">SUBSCRIBE TO BOOK BAZAAR NEWSLETTER</h1>
         <div className="flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-0 mt-4">
           <input
             type="email"

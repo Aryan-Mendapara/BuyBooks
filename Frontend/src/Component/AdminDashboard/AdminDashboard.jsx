@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { io } from "socket.io-client";
 import {
   FiBarChart2, FiBookOpen, FiBox, FiGrid, FiHome, FiLogOut,
   FiMenu, FiSettings, FiShoppingBag, FiUsers, FiX,
@@ -38,6 +39,8 @@ function AdminDashboard() {
   const [stats, setStats] = useState({ books: 0, customers: 0, orders: 0, revenue: 0 });
   const [books, setBooks] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [statusCounts, setStatusCounts] = useState({});
   const [search, setSearch] = useState("");
 
   const request = async (path) => {
@@ -61,6 +64,8 @@ function AdminDashboard() {
     Promise.all([request("/admin/dashboard"), request("/admin/books"), request("/admin/customers")])
       .then(([dashboard, booksData, customersData]) => {
         setStats(dashboard.stats || stats);
+        setStatusCounts(dashboard.statusCounts || {});
+        setPayments(dashboard.payments || []);
         setBooks(booksData.books || []);
         setCustomers(customersData.customers || []);
       })
@@ -69,6 +74,13 @@ function AdminDashboard() {
         navigate("/admin", { replace: true });
       });
   }, [navigate]);
+
+  useEffect(() => {
+    const socket = io(backendUrl);
+    socket.on("orderStatusCountsUpdated", setStatusCounts);
+
+    return () => socket.disconnect();
+  }, []);
 
   useEffect(() => {
     setActiveTab(sectionFromUrl || "overview");
@@ -95,7 +107,7 @@ function AdminDashboard() {
   return (
     <div className="min-h-screen bg-[#f5f2ee] text-[#171717]">
       <aside className="fixed inset-y-0 left-0 z-40 flex w-20 flex-col items-center bg-[#191817] px-3 py-5 text-white">
-        <span className="mb-9 grid h-9 w-9 place-items-center rounded-lg bg-orange-500 text-xl font-bold" title="BuyBooks Admin">B</span>
+        <span className="mb-9 grid h-9 w-9 place-items-center rounded-lg bg-orange-500 text-xl font-bold" title="Book Bazaar Admin">B</span>
         <nav className="space-y-2">
           <button onClick={() => navigate("/")} title="Home / Store" aria-label="Home / Store" className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-300 hover:bg-[#2a2826] hover:text-white"><FiHome className="text-lg" /></button>
           <button
@@ -161,16 +173,16 @@ function AdminDashboard() {
 
       <main className={sidebarPinned ? "lg:ml-40" : sidebarOpen ? "lg:ml-80" : "lg:ml-20"}>
         <header className="flex h-24 items-center justify-between border-b border-[#e5dfd8] bg-[#fffdf9] px-5 sm:px-10">
-          <div className="flex items-center gap-4"><button className="text-2xl lg:hidden" onClick={() => setSidebarOpen(true)}><FiMenu /></button><div><p className="text-[10px] font-bold tracking-[2px] text-orange-600">BUYBOOKS CONTROL ROOM</p><h1 className="font-serif text-2xl font-bold">{activeLabel}</h1></div></div>
+          <div className="flex items-center gap-4"><button className="text-2xl lg:hidden" onClick={() => setSidebarOpen(true)}><FiMenu /></button><div><p className="text-[10px] font-bold tracking-[2px] text-orange-600">BOOK BAZAAR CONTROL ROOM</p><h1 className="font-serif text-2xl font-bold">{activeLabel}</h1></div></div>
           <div className="flex items-center gap-3"><span className="hidden text-right sm:block"><strong className="block text-sm">Administrator</strong><small className="text-xs text-gray-500">Store manager</small></span><span className="grid h-10 w-10 place-items-center rounded-full bg-orange-200 font-bold text-orange-800">A</span></div>
         </header>
         <section className="p-5 sm:p-10">
           {activeTab === "overview" && <Overview stats={stats} books={books} onBooks={() => selectSection("books")} />}
           {activeTab === "books" && <Books books={filteredBooks} search={search} setSearch={setSearch} />}
-          {activeTab === "orders" && <Orders stats={stats} />}
+          {activeTab === "orders" && <Orders stats={stats} payments={payments} statusCounts={statusCounts} />}
           {activeTab === "customers" && <Customers customers={customers} />}
           {activeTab === "inventory" && <Inventory books={books} />}
-          {activeTab === "reports" && <Reports stats={stats} books={books} customers={customers} />}
+          {activeTab === "reports" && <Reports stats={stats} books={books} customers={customers} payments={payments} statusCounts={statusCounts} />}
           {activeTab === "settings" && <Settings />}
         </section>
       </main>

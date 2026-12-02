@@ -7,6 +7,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../Redux/Slice/authSlice';
 import { ThemeContext } from '../ThemeContext/ThemeContext';
 import { SearchBooks } from '../ApiServer/BooksDetailsApi';
+import { BillingApiGet } from '../ApiServer/BillingDetailsApi';
+import { setBillingDetails } from '../Redux/Slice/BillingDetailsSlice';
+import { wishlistApiGet } from '../ApiServer/WishListApi';
+import { setWishlistDetails } from '../Redux/Slice/wishlistSlice';
 
 function Header() {
     const { darkMode, toggleDarkMode } = useContext(ThemeContext);
@@ -23,6 +27,29 @@ function Header() {
     const isAdminLoggedIn = Boolean(localStorage.getItem("adminToken"));
 
     const dispatch = useDispatch();
+
+    useEffect(() => {
+        const fetchCartCount = async () => {
+            const data = await BillingApiGet();
+            if (Array.isArray(data)) {
+                dispatch(setBillingDetails(data));
+            } else {
+                dispatch(setBillingDetails(data?.books || []));
+            }
+        };
+
+        const fetchWishlistCount = async () => {
+            const data = await wishlistApiGet();
+            if (Array.isArray(data)) {
+                dispatch(setWishlistDetails(data));
+            } else {
+                dispatch(setWishlistDetails(data?.books || []));
+            }
+        };
+
+        fetchCartCount();
+        fetchWishlistCount();
+    }, [dispatch]);
 
     const handleLogout = () => {
         localStorage.removeItem("token");
@@ -109,7 +136,7 @@ function Header() {
                         <img
                             src={logo}
                             alt="Logo"
-                            className="h-10 md:h-12 cursor-pointer"
+                            className="h-15 md:h-18 cursor-pointer"
                         />
                     </button>
                 </div>

@@ -12,9 +12,18 @@ const BillingDetailsSlice = createSlice ({
             if (!exists) {
                 state.items.push(action.payload);
             }
+        },
+        setBillingDetails: (state, action) => {
+            state.items = Array.isArray(action.payload) ? action.payload : [];
+        },
+        removeFromBillingDetails: (state, action) => {
+            state.items = state.items.filter(item => item._id !== action.payload);
+        },
+        clearBillingDetails: (state) => {
+            state.items = [];
         }
     }
 });
 
-export const { addToBillingDetails } = BillingDetailsSlice.actions;
+export const { addToBillingDetails, setBillingDetails, removeFromBillingDetails, clearBillingDetails } = BillingDetailsSlice.actions;
 export default BillingDetailsSlice.reducer;

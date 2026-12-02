@@ -11,7 +11,7 @@ const SendEmail = async (to, otp) => {
     );
 
     const emailData = {
-      sender: { email: process.env.BREVO_EMAIL, name: "Buy Books" },
+      sender: { email: process.env.BREVO_EMAIL, name: "Book Bazaar" },
       to: [{ email: to }],
       subject: "Your Login OTP",
       textContent: `Your OTP is ${otp}`,

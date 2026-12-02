@@ -16,10 +16,15 @@ import LAZYPAY from "../../../assets/img/LAZYPAY.png";
 import PAYPAL from "../../../assets/img/PAYPAL.png";
 import LRD from "../../../assets/img/LRD.png";
 import ZLS from "../../../assets/img/ZLS.png";
+import { createDemoPayment, verifyDemoPayment } from '../../ApiServer/PaymentApi.jsx';
+import { BillingApiClear, BillingApiGet } from '../../ApiServer/BillingDetailsApi.jsx';
+import { useDispatch } from 'react-redux';
+import { clearBillingDetails } from '../../Redux/Slice/BillingDetailsSlice.jsx';
 
 function Payment() {
     const location = useLocation();
     const navigate = useNavigate();
+    const dispatch = useDispatch();
     const [showAll, setShowAll] = useState(false);
 
     const preferredpayment = [
@@ -85,6 +90,30 @@ function Payment() {
     const grandTotal = location.state?.grandTotal ?? 0;
     const displayedPayments = showAll ? otherpayment : otherpayment.slice(0, 4);
 
+    const handlePayment = async (paymentMethod) => {
+        try {
+            const cartData = await BillingApiGet();
+            const items = Array.isArray(cartData) ? cartData : cartData?.books || [];
+            const created = await createDemoPayment({
+                amount: grandTotal,
+                paymentMethod,
+                items
+            });
+
+            const verified = await verifyDemoPayment({
+                orderId: created.payment.orderId,
+                status: "success"
+            });
+
+            await BillingApiClear();
+            dispatch(clearBillingDetails());
+            navigate('/payment/success', { state: { payment: verified.payment } });
+        } catch (error) {
+            console.error("Demo payment failed:", error);
+            alert("Payment could not be completed. Please try again.");
+        }
+    };
+
     return (
         <div className="bg-gray-50 py-5 min-h-screen">
             <div className="flex justify-center flex-wrap">
@@ -93,7 +122,7 @@ function Payment() {
                 <div className="bg-white px-6 py-6 rounded-lg shadow-md w-[400px]">
                     <div className="flex justify-center gap-5">
                         <img src={Logo} alt="Logo" className="w-24" />
-                        <h1 className="font-bold mt-3 text-lg text-gray-700">Buybooksindia</h1>
+                        <h1 className="font-bold mt-3 text-lg text-gray-700">Book Bazaar</h1>
                     </div>
 
                     <div className="mt-5 flex justify-between items-center pt-4">
@@ -130,7 +159,9 @@ function Payment() {
                             <div
                                 key={index}
                                 className="flex items-center justify-between gap-3 border rounded-lg px-3 py-2 bg-white border-white hover:shadow-md cursor-pointer transition"
-                                onClick={() => navigate(pay.path, { state: { grandTotal } })}
+                                onClick={() => pay.path === '/payment/net-banking'
+                                    ? navigate(pay.path, { state: { grandTotal } })
+                                    : handlePayment(pay.title)}
                             >
                                 <div>
                                     <h1 className="font-medium text-gray-900">{pay.title}</h1>
@@ -148,7 +179,7 @@ function Payment() {
                             <div
                                 key={index}
                                 className="flex items-center justify-between border rounded-lg px-3 py-2 bg-white border-white hover:shadow-md cursor-pointer transition"
-                                onClick={() => navigate(pay.path, { state: { grandTotal } })}
+                                onClick={() => handlePayment(pay.title)}
                             >
                                 <div>
                                     <h1 className="font-medium text-gray-900">{pay.title}</h1>

@@ -52,7 +52,7 @@ function AdminBookForm() {
     return <div className="min-h-screen bg-[#f5f2ee] px-4 py-6 text-[#171717] sm:px-8 sm:py-10">
         <div className="mx-auto max-w-5xl">
             <button type="button" onClick={() => navigate("/admin/dashboard")} className="mb-6 flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-orange-600"><FiArrowLeft /> Back to dashboard</button>
-            <div className="mb-7"><p className="text-[10px] font-bold tracking-[2px] text-orange-600">CATALOGUE MANAGEMENT</p><h1 className="mt-1 font-serif text-4xl font-bold">Add a new book</h1><p className="mt-2 text-sm text-gray-500">Add complete, accurate details for your BuyBooks catalogue.</p></div>
+            <div className="mb-7"><p className="text-[10px] font-bold tracking-[2px] text-orange-600">CATALOGUE MANAGEMENT</p><h1 className="mt-1 font-serif text-4xl font-bold">Add a new book</h1><p className="mt-2 text-sm text-gray-500">Add complete, accurate details for your Book Bazaar catalogue.</p></div>
             <form onSubmit={submit} className="overflow-hidden rounded-2xl border border-[#e5dfd8] bg-[#fffdf9] shadow-sm">
                 <div className="grid gap-8 p-5 sm:p-8 lg:grid-cols-[1fr_280px]">
                     <div><p className="mb-5 border-b border-[#eee8e1] pb-3 text-xs font-bold tracking-[1.5px] text-orange-600">BOOK INFORMATION</p><div className="grid gap-5 sm:grid-cols-2">

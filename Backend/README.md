@@ -1,6 +1,6 @@
-# BuyBooks Backend
+# Book Bazaar Backend
 
-Express and MongoDB backend for the BuyBooks application. The server provides user registration and password login, book management, wishlist, billing details, shipping addresses, admin operations, and Cloudinary image uploads.
+Express and MongoDB backend for the Book Bazaar application. The server provides user registration and password login, book management, wishlist, billing details, shipping addresses, admin operations, and Cloudinary image uploads.
 
 ## Requirements
 

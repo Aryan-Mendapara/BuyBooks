@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 
 function AdminLogin() {
     const navigate = useNavigate();
@@ -8,6 +9,7 @@ function AdminLogin() {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -42,7 +44,7 @@ function AdminLogin() {
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-950 px-4">
             <div className="w-full max-w-md rounded-xl bg-black p-8 shadow-xl">
-                <p className="mb-2 text-center text-sm font-semibold tracking-widest text-orange-500">BUYBOOKS</p>
+                <p className="mb-2 text-center text-sm font-semibold tracking-widest text-orange-500">BOOK BAZAAR</p>
                 <h1 className="mb-2 text-center text-2xl font-semibold text-white">Admin Login</h1>
                 <p className="mb-7 text-center text-sm text-gray-400">Sign in to manage your bookstore</p>
 
@@ -55,14 +57,24 @@ function AdminLogin() {
                         onChange={(event) => setEmail(event.target.value)}
                         className="rounded-lg border-2 border-gray-600 bg-transparent p-3 text-white outline-none placeholder:text-gray-400 focus:border-orange-500"
                     />
-                    <input
-                        type="password"
-                        required
-                        placeholder="Enter Password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        className="rounded-lg border-2 border-gray-600 bg-transparent p-3 text-white outline-none placeholder:text-gray-400 focus:border-orange-500"
-                    />
+                    <div className="relative">
+                        <input
+                            type={showPassword ? "text" : "password"}
+                            required
+                            placeholder="Enter Password"
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            className="w-full rounded-lg border-2 border-gray-600 bg-transparent p-3 pr-12 text-white outline-none placeholder:text-gray-400 focus:border-orange-500"
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword((visible) => !visible)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-orange-500"
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                        >
+                            {showPassword ? <FiEyeOff size={20} /> : <FiEye size={20} />}
+                        </button>
+                    </div>
                     <button type="submit" className="rounded-lg bg-orange-500 p-3 font-medium text-white hover:bg-orange-600">
                         {loading ? "Logging in..." : "Login"}
                     </button>

@@ -4,9 +4,12 @@ import { RiDeleteBin6Line } from "react-icons/ri";
 import { BillingApiDelete, BillingApiGet } from '../ApiServer/BillingDetailsApi';
 import { ThemeContext } from '../ThemeContext/ThemeContext';
 import { getImageUrl } from '../Utils/imageUrl';
+import { useDispatch } from 'react-redux';
+import { setBillingDetails, removeFromBillingDetails } from '../Redux/Slice/BillingDetailsSlice';
 
 const BillingDetails = () => {
   const { darkMode } = useContext(ThemeContext);
+  const dispatch = useDispatch();
 
   const order = [
     "Product", "Description", "Avail.", "List Price",
@@ -21,13 +24,15 @@ const BillingDetails = () => {
       try {
         const data = await BillingApiGet();
         const items = Array.isArray(data) ? data : data.billing || data.books || [];
-        setCartItems(items.map(item => ({ ...item, quantity: item.quantity || 1 })));
+        const normalizedItems = items.map(item => ({ ...item, quantity: item.quantity || 1 }));
+        setCartItems(normalizedItems);
+        dispatch(setBillingDetails(normalizedItems));
       } catch (err) {
         console.error("Error fetching billing items:", err);
       }
     };
     fetchBillingItems();
-  }, []);
+  }, [dispatch]);
 
   const handleQuantityChange = (id, action) => {
     setCartItems(prev =>
@@ -43,6 +48,7 @@ const BillingDetails = () => {
     try {
       await BillingApiDelete(id);
       setCartItems(prev => prev.filter(item => item._id !== id));
+      dispatch(removeFromBillingDetails(id));
     } catch (error) {
       console.error("Error deleting item:", error);
     }

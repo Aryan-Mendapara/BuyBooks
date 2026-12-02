@@ -25,6 +25,18 @@ export const BillingApiGet = async () => {
     }
 };
 
+export const BillingApiClear = async () => {
+    try {
+        const response = await axios.delete(
+            `${import.meta.env.VITE_BACKEND_URL}/books/billing/clear`
+        );
+        return response.data;
+    } catch (error) {
+        console.error("BillingApiClear error:", error);
+        throw error;
+    }
+};
+
 export const BillingApiDelete = async (bookId) => {
     try {
         const response = await axios.delete(

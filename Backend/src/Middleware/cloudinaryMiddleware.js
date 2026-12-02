@@ -6,8 +6,8 @@ export const uploadToCloudinary = (buffer) => {
 
     const folder =
       process.env.NODE_ENV === "production"
-        ? "buy-books/books"
-        : "buybooks/books";
+        ? "book-bazaar/books"
+        : "book-bazaar/books";
 
     const uploadStream = cloudinary.uploader.upload_stream(
       {

@@ -70,7 +70,7 @@ button:focus-visible {
 
 @import "tailwindcss";
 
-.buybooks-toast {
+.book-bazaar-toast {
   border: 1px solid #ff6b00;
   border-radius: 6px;
   background: #111111 !important;
@@ -79,24 +79,24 @@ button:focus-visible {
   box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
 }
 
-.buybooks-toast-body {
+.book-bazaar-toast-body {
   font-size: 14px;
   font-weight: 500;
 }
 
-.buybooks-toast .Toastify__progress-bar {
+.book-bazaar-toast .Toastify__progress-bar {
   background: #ff6b00;
 }
 
-.buybooks-toast .Toastify__close-button {
+.book-bazaar-toast .Toastify__close-button {
   color: #ffffff;
 }
 
-.buybooks-toast.Toastify__toast--error {
+.book-bazaar-toast.Toastify__toast--error {
   border-color: #e04b35;
 }
 
-.buybooks-toast.Toastify__toast--error .Toastify__progress-bar {
+.book-bazaar-toast.Toastify__toast--error .Toastify__progress-bar {
   background: #e04b35;
 }
 

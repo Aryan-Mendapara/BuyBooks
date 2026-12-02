@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { Image } from "../Models/imagesModels.js";
 import Login from "../Models/Login.js";
+import { Payment } from "../Models/Payment.js";
 
 export const adminLogin = async (req, res) => {
   try {
@@ -51,13 +52,38 @@ export const adminLogin = async (req, res) => {
 
 export const getAdminDashboard = async (_req, res) => {
   try {
-    const [books, customers] = await Promise.all([
+    const [books, customers, payments] = await Promise.all([
       Image.countDocuments(),
       Login.countDocuments(),
+      Payment.find({}).sort({ createdAt: -1 }),
     ]);
 
+    const successfulPayments = payments.filter(
+      (payment) => payment.paymentStatus === "Paid"
+    );
+    const revenue = successfulPayments.reduce(
+      (total, payment) => total + Number(payment.amount || 0),
+      0
+    );
+
+    const statusCounts = {
+      pending: payments.filter((payment) => payment.status === "Pending").length,
+      processing: payments.filter((payment) => payment.status === "Processing")
+        .length,
+      shipped: payments.filter((payment) => payment.status === "Shipped").length,
+      delivered: payments.filter((payment) => payment.status === "Delivered")
+        .length,
+      cancelled: payments.filter((payment) => payment.status === "Cancelled")
+        .length,
+      paid: successfulPayments.length,
+      failed: payments.filter((payment) => payment.paymentStatus === "Failed")
+        .length,
+    };
+
     return res.status(200).json({
-      stats: { books, customers, orders: 0, revenue: 0 },
+      stats: { books, customers, orders: payments.length, revenue },
+      statusCounts,
+      payments,
     });
   } catch (error) {
     console.error("Admin Dashboard Error:", error);

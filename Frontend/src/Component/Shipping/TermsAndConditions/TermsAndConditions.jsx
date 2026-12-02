@@ -16,7 +16,7 @@ function TermsAndConditions() {
         {/* Introduction */}
         <div className="space-y-4">
           <p>
-            Welcome to <span className="font-semibold">www.buybooksindia.com</span>, a
+            Welcome to <span className="font-semibold">www.bookbazaar.com</span>, a
             venture of SWETS Information Services Pvt. Ltd.
           </p>
           <p>
@@ -42,13 +42,13 @@ function TermsAndConditions() {
             communication would be conducted in electronic form either by e-mails
             or by posting notices and messages on the website. By agreeing, you
             accept all communications related services offered by
-            <span className="font-semibold"> www.buybooksindia.com</span>.
+            <span className="font-semibold"> www.bookbazaar.com</span>.
           </p>
           <p>
             You may visit and make personal use of our site and services. However,
             downloading or modifying any portion of the website including images
             is strictly prohibited without express written consent of{" "}
-            <span className="font-semibold">www.buybooksindia.com</span>.
+            <span className="font-semibold">www.bookbazaar.com</span>.
           </p>
         </section>
 
@@ -68,7 +68,7 @@ function TermsAndConditions() {
           <h2 className="text-xl font-semibold">Disputes</h2>
           <p>
             Any dispute or claim relating to your visit or purchases through{" "}
-            <span className="font-semibold">www.buybooksindia.com</span> will be
+            <span className="font-semibold">www.bookbazaar.com</span> will be
             subject to the jurisdiction of the Courts of New Delhi only.
           </p>
           <p>
@@ -81,7 +81,7 @@ function TermsAndConditions() {
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">Applicable Law</h2>
           <p>
-            By visiting <span className="font-semibold">www.buybooksindia.com</span>,
+            By visiting <span className="font-semibold">www.bookbazaar.com</span>,
             you agree that the laws of India govern these Terms and Conditions of
             Use and any disputes that may arise.
           </p>
@@ -104,7 +104,7 @@ function TermsAndConditions() {
           </h2>
           <p>
             This site is provided by{" "}
-            <span className="font-semibold">www.buybooksindia.com</span> on an{" "}
+            <span className="font-semibold">www.bookbazaar.com</span> on an{" "}
             <span className="italic">"AS IS"</span> and{" "}
             <span className="italic">"AS AVAILABLE"</span> basis. We make no
             representations or warranties of any kind, express or implied, as to

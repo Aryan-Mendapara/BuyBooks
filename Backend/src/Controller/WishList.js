@@ -15,10 +15,17 @@ const wishlistAdd = async (req, res) => {
 const wishlistGet = async (req, res) => {
     try {
         const wishes = await WishList.find();
-        res.status(200).json({ books: wishes });
+        res.status(200).json({
+            count: wishes.length,
+            books: wishes
+        });
     } catch (error) {
         console.error("❌ Error getting wishlist:", error);
-        res.status(500).json({ error: 'Failed to fetch wishlist items' });
+        res.status(500).json({
+            error: 'Failed to fetch wishlist items',
+            count: 0,
+            books: []
+        });
     }
 };
 

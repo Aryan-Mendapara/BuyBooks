@@ -15,8 +15,8 @@ createRoot(document.getElementById('root')).render(
         position="top-right"
         autoClose={3000}
         theme="dark"
-        toastClassName="buybooks-toast"
-        bodyClassName="buybooks-toast-body"
+        toastClassName="book-bazaar-toast"
+        bodyClassName="book-bazaar-toast-body"
       />
     </Provider>
   </StrictMode>,

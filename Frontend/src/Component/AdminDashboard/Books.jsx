@@ -21,7 +21,7 @@ function Books({ books, search, setSearch }) {
           </h2>
 
           <p className="mt-2 text-sm text-gray-500">
-            Manage all books available in your BuyBooks store.
+            Manage all books available in your Book Bazaar store.
           </p>
         </div>
 

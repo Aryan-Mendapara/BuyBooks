@@ -7,6 +7,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { addToBillingDetails } from '../Redux/Slice/BillingDetailsSlice';
 import { ThemeContext } from '../ThemeContext/ThemeContext';
 import { getImageUrl } from '../Utils/imageUrl';
+import { setWishlistDetails, removeFromWishlist } from '../Redux/Slice/wishlistSlice';
 
 const WishList = () => {
   const { darkMode } = useContext(ThemeContext);
@@ -23,7 +24,9 @@ const WishList = () => {
       try {
         const response = await wishlistApiGet();
         const books = response?.data?.books ?? response?.books ?? [];
-        setWishItems(Array.isArray(books) ? books : []);
+        const normalizedItems = Array.isArray(books) ? books : [];
+        setWishItems(normalizedItems);
+        dispatch(setWishlistDetails(normalizedItems));
       } catch (err) {
         console.error("Error fetching wishlist items:", err);
         setWishItems([]);
@@ -59,6 +62,7 @@ const WishList = () => {
       // delete from wishlist after adding to cart
       await wishlistApiDelete(item._id);
       setWishItems(prev => prev.filter(w => w._id !== item._id));
+      dispatch(removeFromWishlist(item._id));
 
       alert("Moved to cart!");
     } catch (err) {
@@ -71,6 +75,7 @@ const WishList = () => {
     try {
       await wishlistApiDelete(id);
       setWishItems(prev => prev.filter(item => item._id !== id));
+      dispatch(removeFromWishlist(id));
     } catch (err) {
       console.error("Error deleting wishlist item:", err);
     }

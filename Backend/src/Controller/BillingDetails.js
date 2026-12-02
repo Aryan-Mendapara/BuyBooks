@@ -36,9 +36,13 @@ const addBooks = async (req, res) => {
 const getBooks = async (req, res) => {
     try {
         const books = await BillingDetails.find();
-        res.status(201).json({ message: 'All Books get successfully', books});
+        res.status(200).json({
+            message: 'All Books get successfully',
+            count: books.length,
+            books
+        });
     } catch (error) {
-        res.status(500).json({ message: 'Failed to get book'});
+        res.status(500).json({ message: 'Failed to get book', count: 0, books: [] });
     }
 }
 

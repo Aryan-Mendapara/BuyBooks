@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: buybooks
+    name: book-bazaar
     env: node
     buildCommand: cd Backend && npm install
     startCommand: cd Backend && npm start

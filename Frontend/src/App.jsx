@@ -22,6 +22,7 @@ import BooksInfo from './Component/BooksInfo/BooksInfo.jsx'
 import Payment from './Component/Shipping/Payment/Payment.jsx'
 import Add_EditBooks from './Component/Add&EditBooks/Add&EditBooks.jsx'
 import NetBanking from './Component/Shipping/Payment/OptionPayment/NetBanking.jsx'
+import PaymentSuccess from './Component/Shipping/Payment/PaymentSuccess.jsx'
 import { ThemeProvider } from './Component/ThemeContext/ThemeContext.jsx'
 import Loader from './Component/Pages/Loader.jsx'
 import PageLoader from './Component/Pages/PageLoader.jsx'
@@ -63,6 +64,7 @@ function App() {
                <Route path='/terms-and-conditions' element={<TermsAndConditions />} />
                <Route path='/payment' element={<Payment />} />
                <Route path='/payment/net-banking' element={<NetBanking />} />
+               <Route path='/payment/success' element={<PaymentSuccess />} />
             </Routes>
           </Layout>
         </Suspense>
