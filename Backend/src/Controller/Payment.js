@@ -3,7 +3,16 @@ import { Payment } from "../Models/Payment.js";
 
 const createPayment = async (req, res) => {
   try {
-    const { amount, paymentMethod = "Demo Payment", items = [] } = req.body;
+    const {
+      amount,
+      paymentMethod = "Demo Payment",
+      items = [],
+      shippingAddress = null,
+      subtotal = 0,
+      shippingCharge = 0,
+      giftWrapCharge = 0,
+      codCharge = 0
+    } = req.body;
 
     if (!amount || Number(amount) <= 0) {
       return res.status(400).json({ message: "Valid amount is required" });
@@ -14,9 +23,14 @@ const createPayment = async (req, res) => {
       transactionId: `TXN${crypto.randomBytes(6).toString("hex").toUpperCase()}`,
       amount: Number(amount),
       paymentMethod,
-      status: "Pending",
+      status: paymentMethod === "Cash on Delivery" ? "Processing" : "Pending",
       paymentStatus: "Pending",
-      items
+      items,
+      shippingAddress,
+      subtotal: Number(subtotal),
+      shippingCharge: Number(shippingCharge),
+      giftWrapCharge: Number(giftWrapCharge),
+      codCharge: Number(codCharge)
     });
 
     res.status(201).json({

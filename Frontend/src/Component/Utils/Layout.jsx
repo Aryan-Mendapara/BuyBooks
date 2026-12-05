@@ -28,7 +28,7 @@ function Layout({ children }) {
   const [adminMenuPinned, setAdminMenuPinned] = useState(isAdminPinned);
 
   // Routes where Header & Footer should be hidden
-  const noHeaderFooterRoutes = ["/payment", "/payment/net-banking"];
+  const noHeaderFooterRoutes = ["/payment", "/payment/net-banking", "/payment/success"];
 
   const hideHeaderFooter = noHeaderFooterRoutes.includes(location.pathname) || location.pathname.startsWith("/admin");
   const showAdminSidebar = Boolean(localStorage.getItem("adminToken")) && !location.pathname.startsWith("/admin");

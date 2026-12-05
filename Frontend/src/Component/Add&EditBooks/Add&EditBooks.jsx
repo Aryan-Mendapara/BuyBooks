@@ -30,13 +30,19 @@ function Add_EditBooks() {
     title: "",
     author: "",
     Publisher: "",
-    price: "",
+    price: "0.00",
     originalPrice: "",
     discount: "",
     category: "Select Category",
     image: null,
     imageUrl: "",
   });
+
+  const calculateSellingPrice = (originalPrice, discount) => {
+    const original = Number(originalPrice) || 0;
+    const percent = Number(discount) || 0;
+    return (original * (1 - percent / 100)).toFixed(2);
+  };
 
   const closeForm = () => navigate(-1);
 
@@ -92,9 +98,9 @@ function Add_EditBooks() {
       title: book.title || "",
       author: book.author || "",
       Publisher: book.Publisher || "",
-      price: book.price || "",
-      originalPrice: book.originalPrice || "",
-      discount: book.discount || "",
+      originalPrice: book.originalPrice ?? "",
+      discount: book.discount ?? "",
+      price: calculateSellingPrice(book.originalPrice, book.discount),
       category: book.category || "Select Category",
       image: null,
       imageUrl: book.image || "",
@@ -109,7 +115,16 @@ function Add_EditBooks() {
       return;
     }
 
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => {
+      const next = { ...prev, [name]: value };
+      if (name === "originalPrice" || name === "discount") {
+        next.price = calculateSellingPrice(
+          name === "originalPrice" ? value : prev.originalPrice,
+          name === "discount" ? value : prev.discount
+        );
+      }
+      return next;
+    });
   };
 
   const handleSaveToServer = async (event) => {
@@ -119,9 +134,8 @@ function Add_EditBooks() {
       !formData.title ||
       !formData.author ||
       !formData.Publisher ||
-      !formData.price ||
-      !formData.originalPrice ||
-      !formData.discount ||
+      formData.originalPrice === "" ||
+      formData.discount === "" ||
       !formData.category ||
       formData.category === "Select Category"
     ) {
@@ -247,37 +261,43 @@ function Add_EditBooks() {
               labelClass={labelClass}
             />
             <Field
-              label="Selling Price"
-              required
-              name="price"
-              type="number"
-              value={formData.price}
-              onChange={handleFormChange}
-              placeholder="0"
-              inputClass={inputClass}
-              labelClass={labelClass}
-            />
-            <Field
               label="Original Price"
               required
               name="originalPrice"
               type="number"
+              min="0"
+              step="0.01"
               value={formData.originalPrice}
               onChange={handleFormChange}
               placeholder="0"
               inputClass={inputClass}
               labelClass={labelClass}
             />
-
+            <Field
+              label="Discount (%)"
+              required
+              name="discount"
+              type="number"
+              min="0"
+              max="100"
+              step="0.01"
+              value={formData.discount}
+              onChange={handleFormChange}
+              placeholder="0"
+              inputClass={inputClass}
+              labelClass={labelClass}
+            />
             <div>
               <Field
-                label="Discount (%)"
-                required
-                name="discount"
+                label="Selling Price"
+                name="price"
                 type="number"
-                value={formData.discount}
+                min="0"
+                step="0.01"
+                value={formData.price}
                 onChange={handleFormChange}
                 placeholder="0"
+                readOnly
                 inputClass={inputClass}
                 labelClass={labelClass}
               />
@@ -373,6 +393,9 @@ function Field({
   required,
   inputClass,
   labelClass,
+  min,
+  max,
+  step,
 }) {
   return (
     <label className={`text-[11px] font-semibold tracking-[0.14em] uppercase ${labelClass}`}>
@@ -381,6 +404,9 @@ function Field({
         className={`mt-2 h-11 w-full rounded-xl border px-3 text-sm outline-none ${inputClass}`}
         name={name}
         type={type}
+        min={min}
+        max={max}
+        step={step}
         value={value}
         onChange={onChange}
         placeholder={placeholder}

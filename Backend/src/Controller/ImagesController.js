@@ -15,24 +15,36 @@ const createBooks = async (req, res) => {
       title,
       author,
       Publisher,
-      price,
       originalPrice,
       discount,
       category,
     } = req.body;
 
     // Validate required fields
-    if (
-      !title ||
-      !price ||
-      !originalPrice ||
-      !discount ||
-      !category
-    ) {
+    if (!title || originalPrice === undefined || originalPrice === "" ||
+        discount === undefined || discount === "" || !category) {
       return res.status(400).json({
-        message: "Missing required fields",
+        message: "Title, original price, discount, and category are required",
       });
     }
+
+    const normalizedOriginalPrice = Number(originalPrice || 0);
+    const normalizedDiscount = Number(discount || 0);
+    if (
+      !Number.isFinite(normalizedOriginalPrice) ||
+      normalizedOriginalPrice < 0 ||
+      !Number.isFinite(normalizedDiscount) ||
+      normalizedDiscount < 0 ||
+      normalizedDiscount > 100
+    ) {
+      return res.status(400).json({
+        message: "Original price must be non-negative and discount must be between 0 and 100",
+      });
+    }
+
+    const sellingPrice = Math.round(
+      normalizedOriginalPrice * (1 - normalizedDiscount / 100) * 100
+    ) / 100;
 
     // Upload image to Cloudinary
     const cloudinaryResult = await uploadToCloudinary(
@@ -44,9 +56,9 @@ const createBooks = async (req, res) => {
       title,
       author,
       Publisher,
-      price: Number(price),
-      originalPrice: Number(originalPrice),
-      discount: Number(discount),
+      price: sellingPrice,
+      originalPrice: normalizedOriginalPrice,
+      discount: normalizedDiscount,
       category,
       image: cloudinaryResult.secure_url
     });

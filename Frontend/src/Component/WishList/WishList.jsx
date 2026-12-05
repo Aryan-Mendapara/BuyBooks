@@ -35,10 +35,14 @@ const WishList = () => {
       }
     };
     fetchWishlistItems();
-  }, []);
+  }, [dispatch]);
 
   const handleAddToCart = async (item) => {
-    const exists = BillingdetailsItems.find(item => item._id === book._id);
+    const exists = BillingdetailsItems.some((cartItem) =>
+      (item.bookId && cartItem.bookId === item.bookId) ||
+      (item.image && cartItem.image === item.image) ||
+      (!item.image && cartItem.Product === item.title)
+    );
     if (exists) {
       alert('Already in cart!');
       return;
@@ -46,18 +50,18 @@ const WishList = () => {
 
     // 👉 Map wishlist data into BillingDetails expected format
     const billingPayload = {
-      title: item.title,
+      title: item.title?.replace(/"/g, '') || "Book",
       author: item.author || "Unknown Author",
       Publisher: item.Publisher || "Unknown Publisher",
-      price: item.price || 0,
-      originalPrice: item.originalPrice || 0,
-      discount: item.discount || 0,
+      price: Number(item.price ?? 0),
+      originalPrice: Number(item.originalPrice ?? 0),
+      discount: Number(item.discount ?? 0),
       image: item.image
     };
 
     try {
-      await BillingApiPost(billingPayload); // send formatted object
-      dispatch(addToBillingDetails(billingPayload));
+      const savedCartItem = await BillingApiPost(billingPayload);
+      dispatch(addToBillingDetails(savedCartItem));
 
       // delete from wishlist after adding to cart
       await wishlistApiDelete(item._id);

@@ -13,14 +13,18 @@ const booksSchema = new mongoose.Schema({
     },
     price: {
         type: Number,
+        min: 0,
         required: true
     },
     originalPrice: {
         type: Number,
+        min: 0,
         required: true
     },
     discount: {
         type: Number,
+        min: 0,
+        max: 100,
         required: true
     },
     image: {

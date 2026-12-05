@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { login } from '../Redux/Slice/authSlice';
 import { ThemeContext } from '../ThemeContext/ThemeContext';
-import { FiUserCheck } from "react-icons/fi";
+import { FiEye, FiEyeOff, FiUserCheck } from "react-icons/fi";
 import { toast } from "react-toastify";
 import { LoginUser, RegisterUser } from '../ApiServer/LoginApi';
 
@@ -15,6 +15,7 @@ function Login() {
     const [mobileno, setMobileno] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [gender, setGender] = useState("");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
@@ -201,13 +202,24 @@ function Login() {
                         className={`border-2 rounded-lg p-2 outline-none ${darkMode ? "border-gray-600 text-white placeholder-gray-400" : "border-gray-400 text-black placeholder-gray-500"}`}
                     />
 
-                    <input
-                        type="password"
-                        placeholder={isRegistering ? 'Create Password' : 'Enter Password'}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className={`border-2 rounded-lg p-2 outline-none ${darkMode ? "border-gray-600 text-white placeholder-gray-400" : "border-gray-400 bg-white text-black placeholder-gray-500"}`}
-                    />
+                    <div className="relative">
+                        <input
+                            type={showPassword ? "text" : "password"}
+                            placeholder={isRegistering ? 'Create Password' : 'Enter Password'}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className={`w-full border-2 rounded-lg p-2 pr-10 outline-none ${darkMode ? "border-gray-600 text-white placeholder-gray-400" : "border-gray-400 bg-white text-black placeholder-gray-500"}`}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword((visible) => !visible)}
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                            aria-pressed={showPassword}
+                            className={`absolute inset-y-0 right-0 flex items-center px-3 ${darkMode ? "text-gray-300" : "text-gray-600"}`}
+                        >
+                            {showPassword ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
+                        </button>
+                    </div>
 
                     {isRegistering && (
                         <div className={`rounded-lg border-2 overflow-hidden ${darkMode ? 'border-gray-600 bg-black' : 'border-gray-400 bg-white'}`}>

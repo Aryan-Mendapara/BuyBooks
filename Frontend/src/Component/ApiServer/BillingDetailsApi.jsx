@@ -21,7 +21,7 @@ export const BillingApiGet = async () => {
         return response.data;
     } catch (error) {
         console.error("BillingApiGet error:", error);
-        return [];
+        throw error;
     }
 };
 

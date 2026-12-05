@@ -30,11 +30,15 @@ function Header() {
 
     useEffect(() => {
         const fetchCartCount = async () => {
-            const data = await BillingApiGet();
-            if (Array.isArray(data)) {
-                dispatch(setBillingDetails(data));
-            } else {
-                dispatch(setBillingDetails(data?.books || []));
+            try {
+                const data = await BillingApiGet();
+                if (Array.isArray(data)) {
+                    dispatch(setBillingDetails(data));
+                } else {
+                    dispatch(setBillingDetails(data?.books || []));
+                }
+            } catch (error) {
+                console.error("Failed to load cart count:", error);
             }
         };
 

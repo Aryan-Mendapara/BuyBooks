@@ -8,12 +8,23 @@ const categories = ["newarrival", "bestseller", "school", "fiction", "children",
 
 function AdminBookForm() {
     const navigate = useNavigate();
-    const [form, setForm] = useState({ title: "", author: "", Publisher: "", price: "", originalPrice: "", discount: "", category: "" });
+    const [form, setForm] = useState({ title: "", author: "", Publisher: "", price: "0.00", originalPrice: "", discount: "", category: "" });
     const [image, setImage] = useState(null);
     const [preview, setPreview] = useState("");
     const [saving, setSaving] = useState(false);
 
-    const updateField = (event) => setForm({ ...form, [event.target.name]: event.target.value });
+    const updateField = (event) => {
+        const { name, value } = event.target;
+        setForm((current) => {
+            const next = { ...current, [name]: value };
+            if (name === "originalPrice" || name === "discount") {
+                const originalPrice = Number(name === "originalPrice" ? value : current.originalPrice) || 0;
+                const discount = Number(name === "discount" ? value : current.discount) || 0;
+                next.price = (originalPrice * (1 - discount / 100)).toFixed(2);
+            }
+            return next;
+        });
+    };
     const selectImage = (event) => {
         const file = event.target.files?.[0];
         if (!file) return;
@@ -24,7 +35,7 @@ function AdminBookForm() {
     const submit = async (event) => {
         event.preventDefault();
         if (!image) return toast.error("Please select a book cover");
-        if (!form.title || !form.author || !form.Publisher || !form.price || !form.originalPrice || !form.discount || !form.category) {
+        if (!form.title || !form.author || !form.Publisher || form.originalPrice === "" || form.discount === "" || !form.category) {
             return toast.error("Please fill all book details");
         }
 
@@ -60,9 +71,9 @@ function AdminBookForm() {
                         <Field label="Author" name="author" value={form.author} onChange={updateField} placeholder="e.g. James Clear" required />
                         <Field label="Publisher" name="Publisher" value={form.Publisher} onChange={updateField} placeholder="Publisher name" required />
                         <label className="text-xs font-semibold text-gray-600">Category<select name="category" value={form.category} onChange={updateField} className="admin-book-input" required><option value="">Select category</option>{categories.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
-                        <Field label="Selling price" name="price" type="number" value={form.price} onChange={updateField} placeholder="₹ 0" required />
-                        <Field label="Original price" name="originalPrice" type="number" value={form.originalPrice} onChange={updateField} placeholder="₹ 0" required />
-                        <Field label="Discount (%)" name="discount" type="number" value={form.discount} onChange={updateField} placeholder="0" required />
+                        <Field label="Original Price" name="originalPrice" type="number" min="0" step="0.01" value={form.originalPrice} onChange={updateField} placeholder="₹ 0" required />
+                        <Field label="Discount (%)" name="discount" type="number" min="0" max="100" step="0.01" value={form.discount} onChange={updateField} placeholder="0" required />
+                        <Field label="Selling Price" name="price" type="number" min="0" step="0.01" value={form.price} onChange={updateField} placeholder="₹ 0" readOnly />
                     </div></div>
                     <div><p className="mb-5 border-b border-[#eee8e1] pb-3 text-xs font-bold tracking-[1.5px] text-orange-600">BOOK COVER</p><label className="group flex min-h-64 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#ddd3c9] bg-[#faf7f3] p-4 text-center hover:border-orange-400">{preview ? <img src={preview} alt="Book cover preview" className="h-52 w-full rounded-lg object-contain" /> : <><FiImage className="mb-3 text-4xl text-orange-500" /><strong className="text-sm">Upload cover image</strong><small className="mt-1 text-xs text-gray-500">PNG, JPG up to 5MB</small></>}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={selectImage} className="hidden" /></label>{image && <p className="mt-2 flex items-center gap-1 truncate text-xs text-gray-500"><FiUploadCloud /> {image.name}</p>}</div>
                 </div>
@@ -72,8 +83,8 @@ function AdminBookForm() {
     </div>;
 }
 
-function Field({ label, name, type = "text", value, onChange, placeholder, required }) {
-    return <label className="text-xs font-semibold text-gray-600">{label}<input className="admin-book-input" name={name} type={type} value={value} onChange={onChange} placeholder={placeholder} required={required} /></label>;
+function Field({ label, name, type = "text", value, onChange, placeholder, required, min, max, step, readOnly }) {
+    return <label className="text-xs font-semibold text-gray-600">{label}<input className="admin-book-input" name={name} type={type} value={value} onChange={onChange} placeholder={placeholder} required={required} min={min} max={max} step={step} readOnly={readOnly} /></label>;
 }
 
 export default AdminBookForm;

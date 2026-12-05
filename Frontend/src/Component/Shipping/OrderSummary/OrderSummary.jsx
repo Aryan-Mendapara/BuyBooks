@@ -15,6 +15,8 @@ function OrderSummary() {
 
   const [Address, setAddress] = useState(null);
   const [cartItems, setCartItems] = useState([]);
+  const [isCartLoading, setIsCartLoading] = useState(true);
+  const [cartError, setCartError] = useState('');
   const [giftWrap, setGiftWrap] = useState(false);
   const [comments, setComments] = useState('');
   const navigate = useNavigate();
@@ -43,13 +45,16 @@ function OrderSummary() {
         setCartItems(items.map(item => ({ ...item, quantity: item.quantity || 1 })));
       } catch (err) {
         console.error("Error fetching billing items:", err);
+        setCartError("Could not load your cart. Please refresh and try again.");
+      } finally {
+        setIsCartLoading(false);
       }
     };
     fetchBillingItems();
   }, []);
 
-  const itemsTotal = cartItems.reduce((total, item) => total + (item.OurPrice * item.quantity), 0);
-  const shipping = 40;
+  const itemsTotal = cartItems.reduce((total, item) => total + (Number(item.OurPrice) * item.quantity), 0);
+  const shipping = cartItems.length > 0 ? 40 : 0;
   const giftCharge = giftWrap ? (cartItems.length * 15) : 0;
   const grandTotal = itemsTotal + shipping + giftCharge;
 
@@ -96,7 +101,19 @@ function OrderSummary() {
             </tr>
           </thead>
           <tbody>
-            {cartItems.length > 0 ? cartItems.map((item, idx) => (
+            {isCartLoading ? (
+              <tr>
+                <td colSpan={orderHeaders.length} className='text-center py-10 text-gray-600'>
+                  Loading cart...
+                </td>
+              </tr>
+            ) : cartError ? (
+              <tr>
+                <td colSpan={orderHeaders.length} className='text-center py-10 text-red-600'>
+                  {cartError}
+                </td>
+              </tr>
+            ) : cartItems.length > 0 ? cartItems.map((item, idx) => (
               <tr key={idx} className='text-center border-t border-gray-300'>
                 <td className='px-2 py-2 border border-gray-300'>
                   <img
@@ -116,7 +133,7 @@ function OrderSummary() {
             )) : (
               <tr>
                 <td colSpan={orderHeaders.length} className='text-center py-10 text-gray-600'>
-                  Your shopping cart is empty.
+                  Your shopping cart is empty. Add books before checkout.
                 </td>
               </tr>
             )}
@@ -210,10 +227,18 @@ function OrderSummary() {
 
           <div className='flex justify-center mt-4'>
             <button
-              onClick={() => navigate("/payment", { state: { grandTotal } })}
-              className={`bg-orange-500 hover:bg-orange-600 font-bold py-2 px-6 rounded cursor-pointer ${darkMode ? "text-white" : "text-black"}`}
+              disabled={isCartLoading || Boolean(cartError) || cartItems.length === 0}
+              onClick={() => navigate("/payment", {
+                state: {
+                  grandTotal,
+                  subtotal: itemsTotal,
+                  shippingCharge: shipping,
+                  giftWrapCharge: giftCharge,
+                },
+              })}
+              className={`bg-orange-500 hover:bg-orange-600 font-bold py-2 px-6 rounded cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${darkMode ? "text-white" : "text-black"}`}
             >
-              Order Now
+              {isCartLoading ? 'Loading cart...' : cartItems.length > 0 && !cartError ? 'Order Now' : 'Add books to checkout'}
             </button>
           </div>
         </div>
