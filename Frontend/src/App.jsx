@@ -28,6 +28,7 @@ import Loader from './Component/Pages/Loader.jsx'
 import PageLoader from './Component/Pages/PageLoader.jsx'
 import AdminLogin from './Component/AdminLogin/AdminLogin.jsx'
 import AdminDashboard from './Component/AdminDashboard/AdminDashboard.jsx'
+import AdminBookForm from './Component/AdminBookForm/AdminBookForm.jsx'
 import SearchResults from './Component/Pages/SearchResults/SearchResults.jsx'
 
 function App() {
@@ -43,7 +44,8 @@ function App() {
               <Route path='/search' element={<SearchResults />} />
               <Route path='/admin' element={<AdminLogin />} />
               <Route path='/admin/dashboard' element={<AdminDashboard />} />
-              <Route path='/admin/books/add' element={<Add_EditBooks />} />
+              <Route path='/admin/books/add' element={<AdminBookForm />} />
+              <Route path='/admin/books/edit/:id' element={<AdminBookForm />} />
               <Route path='/newarrivalsimg' element={<NewArrivalsImg />} />
               <Route path='/bestsellersimg' element={<BestSellerImg />} />
               <Route path='/schoolbooksimg' element={<SchoolBooksImg />} />

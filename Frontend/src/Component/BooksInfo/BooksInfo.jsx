@@ -84,11 +84,15 @@ const ImgInfo = () => {
             <div className='flex gap-2 items-center mb-2'>
               <p className="text-orange-500 text-2xl font-semibold">
                 ₹{book.price}
-                <span className='text-xl text-gray-500 line-through mx-2'>₹{book.originalPrice}</span>
+                {Number(book.discount) > 0 && (
+                  <span className='text-xl text-gray-500 line-through mx-2'>₹{book.originalPrice}</span>
+                )}
               </p>
-              <p className='bg-yellow-500 text-white px-2 py-1 text-sm rounded'>
-                {book.discount}% OFF
-              </p>
+              {Number(book.discount) > 0 && (
+                <p className='bg-yellow-500 text-white px-2 py-1 text-sm rounded'>
+                  {book.discount}% OFF
+                </p>
+              )}
             </div>
 
             <p className="mb-2"><span className='font-bold'>Availability :</span> Available</p>

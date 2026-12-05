@@ -42,6 +42,7 @@ function AdminDashboard() {
   const [payments, setPayments] = useState([]);
   const [statusCounts, setStatusCounts] = useState({});
   const [search, setSearch] = useState("");
+  const [deletingBookId, setDeletingBookId] = useState(null);
 
   const request = async (path) => {
     const response = await fetch(`${backendUrl}${path}`, {
@@ -97,6 +98,27 @@ function AdminDashboard() {
     localStorage.removeItem("adminMenuPinned");
     toast.success("Admin logged out successfully");
     navigate("/admin", { replace: true });
+  };
+
+  const deleteBook = async (book) => {
+    if (!window.confirm(`Delete "${book.title}" from the catalogue?`)) return;
+    setDeletingBookId(book._id);
+    try {
+      const response = await fetch(`${backendUrl}/admin/books/${book._id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${localStorage.getItem("adminToken")}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || "Unable to delete book");
+
+      setBooks((currentBooks) => currentBooks.filter((current) => current._id !== book._id));
+      setStats((currentStats) => ({ ...currentStats, books: Math.max(0, currentStats.books - 1) }));
+      toast.success(data.message || "Book deleted successfully");
+    } catch (error) {
+      toast.error(error.message || "Unable to delete book");
+    } finally {
+      setDeletingBookId(null);
+    }
   };
 
   const filteredBooks = books.filter((book) =>
@@ -178,7 +200,7 @@ function AdminDashboard() {
         </header>
         <section className="p-5 sm:p-10">
           {activeTab === "overview" && <Overview stats={stats} books={books} onBooks={() => selectSection("books")} />}
-          {activeTab === "books" && <Books books={filteredBooks} search={search} setSearch={setSearch} />}
+          {activeTab === "books" && <Books books={filteredBooks} search={search} setSearch={setSearch} onDeleteBook={deleteBook} deletingBookId={deletingBookId} />}
           {activeTab === "orders" && <Orders stats={stats} payments={payments} statusCounts={statusCounts} />}
           {activeTab === "customers" && <Customers customers={customers} />}
           {activeTab === "inventory" && <Inventory books={books} />}

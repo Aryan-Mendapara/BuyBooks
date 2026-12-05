@@ -189,9 +189,11 @@ function NewArrivals() {
                                         >
 
                                             {/* Discount Badge */}
+                                            {Number(book.discount) > 0 && (
                                             <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 text-xs rounded-sm z-10">
                                                 {book.discount}% OFF
                                             </div>
+                                            )}
 
                                             {/* Book Image */}
                                             <div className="relative mb-4 overflow-hidden px-4 pt-2">
@@ -225,7 +227,7 @@ function NewArrivals() {
                                                 </h3>
                                                 <div className="mt-auto">
                                                     <span className="text-lg font-bold text-orange-500">₹{book.price}</span>
-                                                    <span className="text-sm text-gray-500 line-through ml-2">₹{book.originalPrice}</span>
+                                                    {Number(book.discount) > 0 && (<span className="text-sm text-gray-500 line-through ml-2">₹{book.originalPrice}</span>)}
                                                 </div>
                                             </div>
                                         </div>
@@ -293,9 +295,11 @@ function NewArrivals() {
 
 
                                             {/* Discount Badge */}
+                                            {Number(book.discount) > 0 && (
                                             <div className="absolute top-1 right-0.5 bg-red-600 text-white px-0.5 py-0.5 text-xs rounded-sm z-10">
                                                 {book.discount}% OFF
                                             </div>
+                                            )}
 
                                             {/* Book Image */}
                                             <div className="relative mb-4 overflow-hidden px-4 pt-2">
@@ -313,7 +317,7 @@ function NewArrivals() {
                                                 <h3 className="text-sm font-medium mb-2 line-clamp-2 min-h-[2.5rem]">{book.title}</h3>
                                                 <div className="mt-auto">
                                                     <span className="text-lg font-bold text-orange-500">₹{book.price}</span>
-                                                    <span className="text-sm text-gray-500 line-through ml-2">₹{book.originalPrice}</span>
+                                                    {Number(book.discount) > 0 && (<span className="text-sm text-gray-500 line-through ml-2">₹{book.originalPrice}</span>)}
                                                 </div>
                                             </div>
                                         </div>

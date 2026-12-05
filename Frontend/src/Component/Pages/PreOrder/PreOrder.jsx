@@ -124,7 +124,7 @@ const PreOrder = () => {
               </div>
 
               {/* Discount */}
-              {book.discount && (
+              {Number(book.discount) > 0 && (
                 <div className='absolute top-2 right-2 bg-red-600 text-white px-2 py-1 text-xs rounded-sm z-10'>
                   {book.discount}% OFF
                 </div>
@@ -151,7 +151,7 @@ const PreOrder = () => {
               <div className='px-4'>
                 <h3 className="text-sm font-medium mb-1">{book.title}</h3>
                 <span className="text-lg font-bold text-orange-500">₹{book.price || 'N/A'}</span>
-                <span className="text-sm text-gray-500 line-through ml-2">₹{book.originalPrice || ''}</span>
+                {Number(book.discount) > 0 && (<span className="text-sm text-gray-500 line-through ml-2">₹{book.originalPrice || ''}</span>)}
               </div>
             </div>
           ))}
@@ -181,9 +181,11 @@ const PreOrder = () => {
               </div>
 
               {/* Discount Badge */}
+              {Number(book.discount) > 0 && (
               <div className="absolute top-2 right-2 bg-red-600 text-white px-2 py-1 text-xs rounded-sm z-10">
                 {book.discount}% OFF
               </div>
+              )}
 
               {/* Book Image Container with Overlay */}
               <div className="relative mb-4 overflow-hidden px-4 pt-2">
@@ -200,7 +202,7 @@ const PreOrder = () => {
                   {book.title}
                 </h3>
                 <span className="text-lg font-bold text-orange-500">₹{book.price}</span>
-                <span className="text-sm text-gray-500 line-through ml-2">₹{book.originalPrice}</span>
+                {Number(book.discount) > 0 && (<span className="text-sm text-gray-500 line-through ml-2">₹{book.originalPrice}</span>)}
               </div>
             </div>
           ))}

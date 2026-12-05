@@ -26,7 +26,9 @@ const registerUser = async (req, res) => {
       return res.status(400).json({ message: "Password must be at least 6 characters" });
     }
 
-    const existingUser = await Register.findOne({ email: email.toLowerCase() });
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingUser = await Register.findOne({ email: normalizedEmail }) ||
+      await Login.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(409).json({ message: "User already registered with this email" });
     }
@@ -36,7 +38,7 @@ const registerUser = async (req, res) => {
       firstName,
       lastName,
       mobileno: Number(mobileno),
-      email: email.toLowerCase(),
+      email: normalizedEmail,
       password: hashedPassword,
       gender: gender.toLowerCase(),
     });
@@ -62,34 +64,40 @@ const registerUser = async (req, res) => {
 
 const addLogin = async (req, res) => {
   try {
-    const { email, mobileno, password } = req.body;
+    const { email, password } = req.body;
 
-    if (!email || !mobileno || !password) {
-      return res.status(400).json({ message: "Email, mobile number and password are required" });
+    if (!email || !password) {
+      return res.status(400).json({ message: "Email and password are required" });
     }
 
-    if (!/^[6-9]\d{9}$/.test(String(mobileno))) {
-      return res.status(400).json({ message: "Enter a valid 10-digit mobile number starting with 6-9" });
-    }
-
-    const user = await Register.findOne({
-      email: email.toLowerCase(),
-      mobileno: Number(mobileno),
-    });
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await Register.findOne({ email: normalizedEmail }) ||
+      await Login.findOne({ email: normalizedEmail });
 
     if (!user) {
-      return res.status(404).json({ message: "User not found. Please register first." });
+      return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const storedPassword = user.password || "";
+    const isBcryptHash = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(storedPassword);
+    const isMalformedBcryptHash = storedPassword.startsWith("$2") && !isBcryptHash;
+    const isPasswordValid = isBcryptHash
+      ? await bcrypt.compare(password, storedPassword)
+      : !isMalformedBcryptHash && storedPassword === password;
+
     if (!isPasswordValid) {
       await UserLogin.create({
         userId: user._id,
-        email: email.toLowerCase(),
-        mobileno: Number(mobileno),
+        email: normalizedEmail,
+        mobileno: Number(user.mobileno || 0),
         status: "failed",
       });
       return res.status(401).json({ message: "Invalid email or password" });
+    }
+
+    if (!isBcryptHash) {
+      user.password = await bcrypt.hash(password, 10);
+      await user.save();
     }
 
     const token = jwt.sign(
@@ -101,7 +109,7 @@ const addLogin = async (req, res) => {
     await UserLogin.create({
       userId: user._id,
       email: user.email,
-      mobileno: user.mobileno,
+      mobileno: Number(user.mobileno || 0),
       status: "success",
     });
 

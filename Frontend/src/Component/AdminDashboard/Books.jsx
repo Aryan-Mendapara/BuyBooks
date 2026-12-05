@@ -1,7 +1,7 @@
-import { FiSearch, FiPlus } from "react-icons/fi";
+import { FiSearch, FiPlus, FiEdit2, FiTrash2 } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
-function Books({ books, search, setSearch }) {
+function Books({ books, search, setSearch, onDeleteBook, deletingBookId }) {
   const navigate = useNavigate();
 
   return (
@@ -28,7 +28,7 @@ function Books({ books, search, setSearch }) {
         <button
           type="button"
           onClick={() =>
-            navigate("/addImages")
+            navigate("/admin/books/add")
           }
           className="flex items-center gap-2 rounded-md bg-orange-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-600"
         >
@@ -74,7 +74,7 @@ function Books({ books, search, setSearch }) {
 
         <div className="overflow-x-auto">
 
-          <table className="w-full min-w-[700px] text-left text-sm">
+          <table className="w-full min-w-[820px] text-left text-sm">
 
             <thead className="text-xs uppercase tracking-wider text-gray-500">
 
@@ -101,6 +101,10 @@ function Books({ books, search, setSearch }) {
 
                 <th className="pb-3">
                   Added
+                </th>
+
+                <th className="pb-3 text-right">
+                  Actions
                 </th>
               </tr>
 
@@ -167,6 +171,30 @@ function Books({ books, search, setSearch }) {
                           "en-IN"
                         )
                       : "-"}
+                  </td>
+
+                  <td className="py-3">
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/admin/books/edit/${book._id}`, { state: { book } })}
+                        className="inline-flex items-center gap-1 rounded-md border border-[#e5dfd8] px-3 py-2 text-xs font-semibold text-gray-700 transition hover:border-orange-400 hover:text-orange-600"
+                        aria-label={`Edit ${book.title}`}
+                      >
+                        <FiEdit2 />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteBook(book)}
+                        disabled={deletingBookId === book._id}
+                        className="inline-flex items-center gap-1 rounded-md border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                        aria-label={`Delete ${book.title}`}
+                      >
+                        <FiTrash2 />
+                        {deletingBookId === book._id ? "Deleting..." : "Delete"}
+                      </button>
+                    </div>
                   </td>
 
                 </tr>

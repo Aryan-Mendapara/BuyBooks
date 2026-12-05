@@ -1,7 +1,9 @@
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import { Image } from "../Models/imagesModels.js";
 import Login from "../Models/Login.js";
 import { Payment } from "../Models/Payment.js";
+import { uploadToCloudinary } from "../Middleware/cloudinaryMiddleware.js";
 
 export const adminLogin = async (req, res) => {
   try {
@@ -107,6 +109,85 @@ export const getAdminBooks = async (req, res) => {
   } catch (error) {
     console.error("Admin Books Error:", error);
     return res.status(500).json({ message: "Failed to load books" });
+  }
+};
+
+export const getAdminBook = async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: "Invalid book ID" });
+    }
+
+    const book = await Image.findById(req.params.id);
+    if (!book) return res.status(404).json({ message: "Book not found" });
+    return res.status(200).json({ book });
+  } catch (error) {
+    console.error("Admin Book Error:", error);
+    return res.status(500).json({ message: "Failed to load book" });
+  }
+};
+
+export const updateAdminBook = async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: "Invalid book ID" });
+    }
+
+    const { title, author, Publisher, originalPrice, discount, category } = req.body;
+    if (!title?.trim() || originalPrice === undefined || originalPrice === "" ||
+        discount === undefined || discount === "" || !category) {
+      return res.status(400).json({
+        message: "Title, original price, discount, and category are required",
+      });
+    }
+
+    const normalizedOriginalPrice = Number(originalPrice);
+    const normalizedDiscount = Number(discount);
+    if (!Number.isFinite(normalizedOriginalPrice) || normalizedOriginalPrice < 0 ||
+        !Number.isFinite(normalizedDiscount) || normalizedDiscount < 0 ||
+        normalizedDiscount > 100) {
+      return res.status(400).json({
+        message: "Original price must be non-negative and discount must be between 0 and 100",
+      });
+    }
+
+    const book = await Image.findById(req.params.id);
+    if (!book) return res.status(404).json({ message: "Book not found" });
+
+    book.title = title.trim();
+    book.author = author?.trim() || "";
+    book.Publisher = Publisher?.trim() || "";
+    book.originalPrice = normalizedOriginalPrice;
+    book.discount = normalizedDiscount;
+    book.price = Math.round(
+      normalizedOriginalPrice * (1 - normalizedDiscount / 100) * 100
+    ) / 100;
+    book.category = category;
+    if (req.file) {
+      const cloudinaryResult = await uploadToCloudinary(req.file.buffer);
+      book.image = cloudinaryResult.secure_url;
+    }
+
+    await book.save();
+    return res.status(200).json({ message: "Book updated successfully", book });
+  } catch (error) {
+    console.error("Update Admin Book Error:", error);
+    return res.status(500).json({ message: "Failed to update book" });
+  }
+};
+
+export const deleteAdminBook = async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: "Invalid book ID" });
+    }
+
+    const book = await Image.findByIdAndDelete(req.params.id);
+    if (!book) return res.status(404).json({ message: "Book not found" });
+    return res.status(200).json({ message: "Book deleted successfully" });
+  } catch (error) {
+    console.error("Delete Admin Book Error:", error);
+    return res.status(500).json({ message: "Failed to delete book" });
   }
 };
 

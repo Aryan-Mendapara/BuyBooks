@@ -86,25 +86,19 @@ function Login() {
         setError("");
         setSuccess("");
 
-        if (!/^[6-9]\d{9}$/.test(mobileno)) {
-            setError("Enter a valid 10-digit mobile number starting with 6-9");
-            return;
-        }
-
         if (!validateEmail(email)) {
             setError("Enter a valid email address");
             return;
         }
 
-        if (password.length < 6) {
-            setError("Password must be at least 6 characters");
+        if (!password) {
+            setError("Enter your password");
             return;
         }
 
         try {
             const response = await LoginUser({
                 body: {
-                    mobileno: Number(mobileno),
                     email: email.trim(),
                     password,
                 },
@@ -123,7 +117,7 @@ function Login() {
 
             throw new Error("Login failed");
         } catch (err) {
-            const message = err.response?.data?.message || "User not found. Please register first.";
+            const message = err.response?.data?.message || "Invalid email or password";
             setError(message);
             toast.error(message);
         }
@@ -173,26 +167,30 @@ function Login() {
                         </>
                     )}
 
-                    <div className={`flex rounded-lg overflow-hidden border-2 ${mobileError ? 'border-red-500' : darkMode ? 'border-gray-600' : 'border-gray-400'}`}>
-                        <span className={`px-3 flex items-center justify-center border-r-2 font-medium ${
-                            darkMode ? "text-white border-gray-600" : "text-black border-gray-400 bg-white"
-                        }`}>
-                            +91
-                        </span>
-                        <input
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={10}
-                            pattern="\d{10}"
-                            placeholder="Mobile No. (e.g. 9999999999)"
-                            value={mobileno}
-                            onChange={(e) => setMobileno(e.target.value.replace(/\D/g, ""))}
-                            className={`flex-1 p-2 outline-none ${
-                                darkMode ? "text-white placeholder-gray-400" : "bg-white text-black placeholder-gray-500"
-                            }`}
-                        />
-                    </div>
-                    {mobileError && <p className="-mt-3 text-sm text-red-500">Enter a valid 10-digit mobile number starting with 6-9</p>}
+                    {isRegistering && (
+                        <>
+                            <div className={`flex rounded-lg overflow-hidden border-2 ${mobileError ? 'border-red-500' : darkMode ? 'border-gray-600' : 'border-gray-400'}`}>
+                                <span className={`px-3 flex items-center justify-center border-r-2 font-medium ${
+                                    darkMode ? "text-white border-gray-600" : "text-black border-gray-400 bg-white"
+                                }`}>
+                                    +91
+                                </span>
+                                <input
+                                    type="text"
+                                    inputMode="numeric"
+                                    maxLength={10}
+                                    pattern="\d{10}"
+                                    placeholder="Mobile No. (e.g. 9999999999)"
+                                    value={mobileno}
+                                    onChange={(e) => setMobileno(e.target.value.replace(/\D/g, ""))}
+                                    className={`flex-1 p-2 outline-none ${
+                                        darkMode ? "text-white placeholder-gray-400" : "bg-white text-black placeholder-gray-500"
+                                    }`}
+                                />
+                            </div>
+                            {mobileError && <p className="-mt-3 text-sm text-red-500">Enter a valid 10-digit mobile number starting with 6-9</p>}
+                        </>
+                    )}
 
                     <input
                         type="email"
