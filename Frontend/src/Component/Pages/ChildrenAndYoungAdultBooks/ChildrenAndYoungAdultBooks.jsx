@@ -5,6 +5,7 @@ import { FaShoppingCart } from 'react-icons/fa';
 import useBookList from '../../Utils/useBookList';
 import { getImageUrl } from '../../Utils/imageUrl';
 import { ThemeContext } from '../../ThemeContext/ThemeContext';
+import useSortedBooks from '../../Utils/useSortedBooks';
 
 const ChildrenAndYoungAdultBooks = () => {
   const { darkMode } = useContext(ThemeContext);
@@ -22,6 +23,7 @@ const ChildrenAndYoungAdultBooks = () => {
     handleLoadMore,
     handleDeleteImages
   } = useBookList('children');
+  const { sortedBooks, sortBy, setSortBy } = useSortedBooks(books);
 
   const handleEdit = (e, book) => {
     e.stopPropagation(); // prevent triggering navigate on card
@@ -67,7 +69,7 @@ const ChildrenAndYoungAdultBooks = () => {
             <div className="flex justify-between items-center mb-8">
               <div className="flex items-center gap-2">
                 <span>Sort:</span>
-                <select className="border p-2 rounded cursor-pointer">
+                <select className="border p-2 rounded cursor-pointer" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
                   <option value="" className='text-black'>--Select--</option>
                   <option value="price-low" className='text-black'>Price: Low to High</option>
                   <option value="price-high" className='text-black'>Price: High to Low</option>
@@ -83,7 +85,7 @@ const ChildrenAndYoungAdultBooks = () => {
             {/* Desktop & large screens */}
             {/* Books Grid */}
             <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 w-[68rem] mx-15 gap-6">
-              {books.slice(0, visibleBooks).map((book) => (
+              {sortedBooks.slice(0, visibleBooks).map((book) => (
                 <div
                   key={book._id}
                   className="group relative border border-gray-300 hover:shadow-lg transition-shadow cursor-pointer"
@@ -145,7 +147,7 @@ const ChildrenAndYoungAdultBooks = () => {
             {/* Mobile & small screens */}
             {/* Books Grid */}
             <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-              {books.slice(0, visibleBooks).map((book) => (
+              {sortedBooks.slice(0, visibleBooks).map((book) => (
                 <div
                   key={book._id}
                   className="group relative border border-gray-300 hover:shadow-lg transition-shadow cursor-pointer"

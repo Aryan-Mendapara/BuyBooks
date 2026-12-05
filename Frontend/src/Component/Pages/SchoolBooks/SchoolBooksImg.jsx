@@ -5,6 +5,7 @@ import { ImagesApiDelete, ImagesApiGet } from '../../ApiServer/BooksDetailsApi';
 import { MdDelete, MdEdit } from "react-icons/md";
 import { ThemeContext } from '../../ThemeContext/ThemeContext';
 import { getImageUrl } from '../../Utils/imageUrl';
+import useSortedBooks from '../../Utils/useSortedBooks';
 
 const SchoolBooksImg = () => {
   const { darkMode } = useContext(ThemeContext);
@@ -12,6 +13,7 @@ const SchoolBooksImg = () => {
 
   const [books, setBooks] = useState([]);
   const [visibleBooks, setVisibleBooks] = useState(12);
+  const { sortedBooks, sortBy, setSortBy } = useSortedBooks(books);
 
   useEffect(() => {
     fetchBooksFromServer();
@@ -85,7 +87,7 @@ const SchoolBooksImg = () => {
         <div className="flex justify-between items-center mb-8">
           <div className="flex items-center gap-2">
             <span>Sort:</span>
-            <select className="border p-2 rounded cursor-pointer">
+            <select className="border p-2 rounded cursor-pointer" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
               <option value="" className='text-black'>--Select--</option>
               <option value="price-low" className='text-black'>Price: Low to High</option>
               <option value="price-high" className='text-black'>Price: High to Low</option>
@@ -101,7 +103,7 @@ const SchoolBooksImg = () => {
         {/* Desktop & large screens */}
         {/* Book Grid */}
         <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 w-[68rem] mx-15 gap-6">
-          {books.slice(0, visibleBooks).map((book) => (
+          {sortedBooks.slice(0, visibleBooks).map((book) => (
             <div
               key={book._id}
               className="group relative border border-gray-300 hover:shadow-lg transition-shadow cursor-pointer"
@@ -159,7 +161,7 @@ const SchoolBooksImg = () => {
         {/* Mobile & small screens */}
         {/* Books Grid */}
         <div className="md:hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
-          {books.slice(0, visibleBooks).map((book) => (
+          {sortedBooks.slice(0, visibleBooks).map((book) => (
             <div
               key={book._id}
               className="group relative border border-gray-300 hover:shadow-lg transition-shadow cursor-pointer rounded-lg overflow-hidden"
