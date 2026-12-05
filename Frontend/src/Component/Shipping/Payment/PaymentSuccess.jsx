@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { FiCheckCircle, FiDownload, FiPrinter } from "react-icons/fi";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -26,28 +26,10 @@ const formatPdfCurrency = (amount) => `INR ${Number(amount || 0).toLocaleString(
   maximumFractionDigits: 2,
 })}`;
 
-const loadImageData = async (imageUrl) => {
-  const response = await fetch(imageUrl);
-  if (!response.ok) throw new Error("Could not load the Book Bazaar logo for the invoice.");
-
-  const imageBlob = await response.blob();
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result);
-      } else {
-        reject(new Error("Could not convert the Book Bazaar logo for the invoice."));
-      }
-    };
-    reader.onerror = () => reject(reader.error || new Error("Could not read the Book Bazaar logo."));
-    reader.readAsDataURL(imageBlob);
-  });
-};
-
 function PaymentSuccess() {
   const location = useLocation();
   const navigate = useNavigate();
+  const logoRef = useRef(null);
   const [isDownloading, setIsDownloading] = useState(false);
   const payment = location.state?.payment;
   const cartClearFailed = location.state?.cartClearFailed;
@@ -70,7 +52,17 @@ function PaymentSuccess() {
         import("jspdf-autotable"),
       ]);
       const doc = new jsPDF();
-      const logoData = await loadImageData(logo);
+      const logoImage = logoRef.current;
+      if (!logoImage?.complete || !logoImage.naturalWidth) {
+        throw new Error("The Book Bazaar logo is not ready yet.");
+      }
+      const logoCanvas = document.createElement("canvas");
+      logoCanvas.width = logoImage.naturalWidth;
+      logoCanvas.height = logoImage.naturalHeight;
+      const logoContext = logoCanvas.getContext("2d");
+      if (!logoContext) throw new Error("Could not prepare the invoice logo.");
+      logoContext.drawImage(logoImage, 0, 0);
+      const logoDataUrl = logoCanvas.toDataURL("image/png");
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
       const margin = 15;
@@ -101,7 +93,7 @@ function PaymentSuccess() {
       doc.setFont("helvetica", "bold");
       doc.setFontSize(18);
       doc.setTextColor(35, 35, 35);
-      doc.addImage(logoData, "PNG", margin, 12, 35, 12);
+      doc.addImage(logoDataUrl, "PNG", margin, 12, 35, 12);
       doc.text("BOOK BAZAAR", margin + 40, 20);
       doc.setFontSize(20);
       doc.setTextColor(255, 107, 0);
@@ -205,7 +197,7 @@ function PaymentSuccess() {
       toast.success("Invoice PDF downloaded.");
     } catch (error) {
       console.error("Failed to download invoice PDF:", error);
-      toast.error("Could not download the invoice. Please try again.");
+      toast.error(`Could not download the invoice: ${error.message || "Please try again."}`);
     } finally {
       setIsDownloading(false);
     }
@@ -268,7 +260,7 @@ function PaymentSuccess() {
           <article className="invoice-print-area overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
             <header className="flex flex-wrap items-center justify-between gap-6 border-b-2 border-orange-500 px-6 py-6 sm:px-9">
               <div className="flex items-center gap-4">
-                <img src={logo} alt="Book Bazaar" className="h-14 w-24 object-contain" />
+                <img ref={logoRef} src={logo} alt="Book Bazaar" className="h-14 w-24 object-contain" />
                 <div>
                   <h2 className="text-xl font-bold tracking-wide text-gray-900">Book Bazaar</h2>
                   <p className="mt-1 text-sm text-gray-500">Order receipt</p>

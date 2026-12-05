@@ -37,7 +37,7 @@ const addAddress = async (req, res) => {
 
 const getAddress = async (req, res) => {
     try {
-        const addresses = await ShippingAddress.find();
+        const addresses = await ShippingAddress.find().sort({ _id: -1 });
         console.log("Fetched addresses:", addresses);
         res.status(200).json({ message: 'Addresses fetched successfully', addresses });
     } catch (error) {

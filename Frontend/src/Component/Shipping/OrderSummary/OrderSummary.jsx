@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { BillingApiGet } from '../../ApiServer/BillingDetailsApi';
 import pay_icons from '../../../assets/img/pay_icons.png';
 import { getAddress } from '../../ApiServer/ShippingAddress';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ThemeContext } from '../../ThemeContext/ThemeContext';
 import { getImageUrl } from '../../Utils/imageUrl';
 
@@ -19,9 +19,16 @@ function OrderSummary() {
   const [cartError, setCartError] = useState('');
   const [giftWrap, setGiftWrap] = useState(false);
   const [comments, setComments] = useState('');
+  const location = useLocation();
   const navigate = useNavigate();
+  const submittedAddress = location.state?.shippingAddress;
 
   useEffect(() => {
+    if (submittedAddress) {
+      setAddress(submittedAddress);
+      return;
+    }
+
     const fetchAddress = async () => {
       try {
         const data = await getAddress();
@@ -33,7 +40,7 @@ function OrderSummary() {
       }
     };
     fetchAddress();
-  }, []);
+  }, [submittedAddress]);
 
   useEffect(() => {
     const fetchBillingItems = async () => {
@@ -234,6 +241,7 @@ function OrderSummary() {
                   subtotal: itemsTotal,
                   shippingCharge: shipping,
                   giftWrapCharge: giftCharge,
+                  shippingAddress: Address,
                 },
               })}
               className={`bg-orange-500 hover:bg-orange-600 font-bold py-2 px-6 rounded cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${darkMode ? "text-white" : "text-black"}`}

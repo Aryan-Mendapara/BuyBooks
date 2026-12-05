@@ -69,10 +69,12 @@ function ShippingAddress() {
         };
 
         try {
-            await addAddress(newAddress);
+            const response = await addAddress(newAddress);
             alert("Address added successfully");
             setSuccess("Address added successfully");
-            navigate('/order-summary');
+            navigate('/order-summary', {
+                state: { shippingAddress: response.newAddress || newAddress },
+            });
         } catch (error) {
             console.error("Failed to submit address:", error);
             setError({ api: "Failed to submit address. Please try again." });

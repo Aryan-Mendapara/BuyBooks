@@ -99,15 +99,15 @@ function Payment() {
 
             const [cartResponse, addressResponse] = await Promise.all([
                 BillingApiGet(),
-                getAddress(),
+                checkout.shippingAddress ? Promise.resolve(null) : getAddress(),
             ]);
             const items = getItems(cartResponse).map((item) => ({
                 ...item,
                 quantity: Number(item.quantity || item.Qty || 1),
             }));
-            const shippingAddress = Array.isArray(addressResponse?.addresses)
+            const shippingAddress = checkout.shippingAddress || (Array.isArray(addressResponse?.addresses)
                 ? addressResponse.addresses[0]
-                : null;
+                : null);
 
             if (items.length === 0) {
                 throw new Error('Your cart is empty. Add books before placing an order.');
